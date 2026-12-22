@@ -206,7 +206,6 @@ def crushing(v):
     for o in ff: C.scene.collection.objects.link(o)
     q=[(R.random(),R.gauss(0,.8),R.gauss(0,.9),R.random()*6) for _ in ff]
     # everyday clutter
-    for (x,y,r) in((21,34,.3),(23.6,36,.8)): gltf('Barrel_01',(x,y,0),r)
     bx(-40,20,0,7,3,22,worn('panel',(.40,.42,.42),.4,dirt=.5)); gltf('hand_truck',(24,14,0),2.2)
     fo=film_oil(); thr=film_oil('threadoil',(.55,.27,.008)); spo=liquid('spoutoil',(.91,.73,.02),3.6); xs=[-5.6+i*.53+R.uniform(-.1,.1) for i in range(19)]; ys=[R.uniform(-1.2,.6) for _ in xs]
     wh=[D.objects['turnworm'],D.objects['turnbig']]; gh=obj('mvarea',[(x,y,z) for x,q0 in((8.3,3.4),(-16.4,5.6)) for y in(-q0,q0) for z in(9.5-q0,9.5+q0)],[]); gh.hide_render=True
@@ -277,7 +276,6 @@ def filtering(v):
     rcyl(.6,(-40,49,46),(60,49,46),sm); rcyl(.55,(19.6,2,Zp:=11.5),(24.5,2,Zp),sm); rcyl(.55,(24.5,2,.8),(24.5,2,Zp),sm); rcyl(.55,(24.5,2,.8),(24.5,30,.8),sm); bx(24.5,-1.5,0,4,5,.6,st); motor(27.4,2,2.6,worn('mblue',(.05,.12,.22)),4,1.4); lathe('elbow',[(0,-.7),(.72,-.7),(.72,.7),(0,.7)],sm).location=(24.5,2,Zp)
     pan=D.materials['pan']; tx,ty=21.8,-4.6
     lathe('drum',spline([(.01,.15),(2.7,.15),(2.8,.3),(2.8,2.3),(2.9,2.4),(2.8,2.5),(2.8,4.2),(2.92,4.3),(2.85,4.38),(2.7,4.3),(2.7,.5),(.01,.45)],3),D.materials['pan'],96).location=(tx,ty,0)
-    gltf('Barrel_01',(33,12,0),.4); gltf('Barrel_01',(35.8,14.2,0),1.7)
     thr=film_oil('threadoil',(.55,.27,.008)); spo=liquid('spoutoil',(.91,.73,.02),3.6); fo=film_oil('clearoil',(.42,.20,.006)); rr=random.Random(5); act=[(i,rr.uniform(.05,.12),rr.random()) for i in range(24)]
     def step(t):
         for k,(ox,oy) in enumerate(((0,0),(1,23))):
