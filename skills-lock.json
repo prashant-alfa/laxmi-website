@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "animate": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "5aaabe90aed10d2d3b0863e55aa97771454848e14ec9b6963923332facb06f5f",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "web-animation-design": {
+      "commit": "71cac9f3874b3fcd0082a3f3db7ce63db87feafd",
+      "computedHash": "5ab3163ce37913cb01408ca0621df49aa920bc87140fa3b3d5092f2d9c1cd624",
+      "skillPath": ".agents/skills/web-animation-design/SKILL.md",
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
