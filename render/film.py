@@ -20,7 +20,7 @@ else:
     for t in(0,.25,.5,.75):
         step(t); C.view_layer.update()
         for o in mv:
-            for q in list(o.data.vertices)[::7 if len(o.data.vertices)>700 else 3]: c=wcv(s,s.camera,o.matrix_world@q.co); xs.append(c.x); ys.append(c.y)
+            for q in list(o.data.vertices)[::7 if len(o.data.vertices)>700 else 3]: c=wcv(s,s.camera,o.matrix_world@q.co); xs.append(min(1,max(0,c.x))); ys.append(min(1,max(0,c.y)))
     m=.03; x0,x1,y0,y1=max(0,min(xs)-m),min(1,max(xs)+m),max(0,min(ys)-m),min(1,max(ys)+m); print(i,v,'moving area %.2f-%.2f %.2f-%.2f'%(x0,x1,y0,y1),flush=True)
     bp=f'{out}/base.png'
     if not os.path.exists(bp): t0=time.time(); step(0); s.cycles.samples=40 if MILL else 48; go(tmp).save(bp); s.cycles.samples=22; print('base',round(time.time()-t0,1),flush=True)

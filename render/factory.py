@@ -63,7 +63,9 @@ def wheel(x,y,z,R0,w,m,axis='x',spokes=6):
     o=[lathe('rim',[(R0-.55,-w/2),(R0,-w/2),(R0+.05,0),(R0,w/2),(R0-.55,w/2),(R0-.55,-w/2)],m,96),lathe('hub',[(0,-w*.7),(R0*.2,-w*.7),(R0*.2,w*.7),(0,w*.7)],m,48)]
     for k in range(spokes):
         a=k/spokes*6.283+.2; s=rbox(R0*.82,.55,.38,0,m,-.19,.12); s.location=(math.cos(a)*R0*.52,math.sin(a)*R0*.52,0); s.rotation_euler.z=a; o.append(s)
-    g=group('wheel',o); g.location=(x,y,z); g.rotation_euler=(0,math.pi/2,0) if axis=='x' else (math.pi/2,0,0); return g
+    g=group('wheel',o); g.rotation_euler=(0,math.pi/2,0) if axis=='x' else (0,0,0)
+    if axis!='x': g.location=(x,y,z); return g
+    e=D.objects.new('axle',None); C.scene.collection.objects.link(e); e.location=(x,y,z); g.parent=e; return e
 def motor(x,y,z,m,L=5,r=1.7):
     rcyl(r,(x-L/2,y,z),(x+L/2,y,z),m)
     for k in range(20): a=k/20*6.283; o=bx(x-L*.38,0,0,L*.76,.12,.42,m,0,.02); o.location=(x,y+math.sin(a)*(r+.0),z+math.cos(a)*(r+.0)); o.rotation_euler.x=-a
@@ -121,7 +123,10 @@ def film_oil(name='filmoil',col=(.27,.115,.004),rough=.05):
     m,t,b=node_mat(name)
     if t: b.inputs['Base Color'].default_value=(*col,1); b.inputs['Roughness'].default_value=rough; b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.03; b.inputs['IOR'].default_value=1.47; b.inputs['Subsurface Weight'].default_value=.15; b.inputs['Subsurface Radius'].default_value=(1,.5,.05); b.inputs['Subsurface Scale'].default_value=.4
     return m
-def thread(name,x,y,z1,z0,r,m,t,ph=0,seg=10): return stream([(x,y,z1),(x,y,z1+(z0-z1)*.35),(x,y,z0)],r,m,(t+ph)%1,2,.14,name,seg)
+def thread(name,x,y,z1,z0,r,m,t,ph=0,seg=10): return stream([(x,y,z1),(x,y,z1+(z0-z1)*.35),(x,y,z0)],r,m,(2*t+ph)%1,2,.30,name,seg)
+def drops(name,x,y,z1,z0,r,m,t,ph=0,n=3):
+    for k in range(n):
+        o=D.objects.get(f'{name}_{k}') or lathe(f'{name}_{k}',spline([(.001,-1),(.6,-.75),(.95,-.1),(.6,.7),(.18,1.5),(.001,2.1)],4),m,16); u=(t+ph+k/n)%1; o.location=(x,y,z1+(z0-z1)*u*u); o.scale=(r,)*3
 def expeller():
     g=worn('paintA',(.29,.34,.315),.40,dirt=.62,chips=.35); gd=worn('paintB',(.20,.23,.22),.45); oc=worn('paintC',OCH,.4,dirt=.9,chips=.35); st=worn('bare',(.42,.40,.37),.36,1,dirt=.75,chips=0); dk=worn('oily',(.10,.075,.05),.24,.6,dirt=1,chips=0); Z=9.5
     # gear housing on its pedestal
@@ -131,7 +136,7 @@ def expeller():
     for zz,r in((11.2,1.7),(6.9,1.25)): rcyl(r,(-7.5,-2.4 if zz>9 else -2.9,zz),(-7.0,-2.4 if zz>9 else -2.9,zz),g,.1); ringbolts((-7.02,-2.4 if zz>9 else -2.9,zz),r*.75,6,'x',.17,st)
     rcyl(2.9,(-7.5,0,Z),(-6.7,0,Z),gd,.12); ringbolts((-7.38,0,Z),4.5,14,'x',.2,st,.2)
     # flywheel, belts, motor
-    wheel(-16.4,0,Z,5.4,1.5,oc); rcyl(.9,(-17.4,0,Z),(-13,0,Z),st); motor(-14.8,13.5,3.6,gd); wheel(-18.2+1.8,13.5,3.6,1.7,1.5,gd)
+    wheel(-16.4,0,Z,5.4,1.5,oc).name='turnbig'; rcyl(.9,(-17.4,0,Z),(-13,0,Z),st); motor(-14.8,13.5,3.6,gd); wheel(-18.2+1.8,13.5,3.6,1.7,1.5,gd)
     blt=pbr('belt',(.015,.014,.013),.65)
     for k in(-.4,0,.4): beam((-16.4+k,-.1,Z+5.45),(-16.4+k,13.4,5.4),.26,.26,blt); beam((-16.4+k,.1,Z-5.45),(-16.4+k,13.6,1.9),.26,.26,blt)
     # kettle: neck, drum, flanges, doors, stirrer drive
@@ -162,14 +167,14 @@ def expeller():
     for i in range(37): z=4.2+i*.3; rcyl(.035,(6.45,-5.25,z),(10.25,-5.25,z),wr,.005,6)
     for x in(6.4,10.3): bx(x,-5.25,4.0,.32,.25,11.5,g,0,.03)
     for z in(4.0,15.3): bx(8.35,-5.25,z,4.2,.25,.32,g,0,.03)
-    bx(10.5,-5.5,9,.4,.35,1.3,st); rcyl(2.1,(6,0,Z),(10.8,0,Z),dk); wheel(8.3,0,Z,3.3,1.0,dk); rcyl(3.1,(11.4,0,Z),(12.3,0,Z),g,.15); ringbolts((12.28,0,Z),2.55,8,'x',.3,st); rcyl(1.55,(12.2,0,Z),(15.2,0,Z),st,.1); rcyl(.9,(15.1,0,Z),(16.2,0,Z),dk,.1)
+    bx(10.5,-5.5,9,.4,.35,1.3,st); rcyl(2.1,(6,0,Z),(10.8,0,Z),dk); wheel(8.3,0,Z,3.3,1.0,oc).name='turnworm'; rcyl(3.1,(11.4,0,Z),(12.3,0,Z),g,.15); ringbolts((12.28,0,Z),2.55,8,'x',.3,st); rcyl(1.55,(12.2,0,Z),(15.2,0,Z),st,.1); rcyl(.9,(15.1,0,Z),(16.2,0,Z),dk,.1)
     bolts([(11.6,y,z) for y in(-4.7,4.7) for z in(3,9,15)],.36,(0,math.pi/2,0),st)
     # oil pan under the barrel
-    pan=worn('pan',(.33,.32,.30),.3,.8,dirt=.9,chips=0); bx(-1,0,2.2,12.6,7.4,.18,pan,0,.03)
-    for y in(-3.7,3.7): bx(-1,y,2.2,12.6,.16,1.5,pan,0,.03)
-    for x in(-7.3,5.3): bx(x,0,2.2,.16,7.4,1.5,pan,0,.03)
+    pan=worn('pan',(.33,.32,.30),.3,.8,dirt=.9,chips=0); bx(-1,0,3.5,12.6,6.4,.18,pan,0,.03)
+    for y in(-3.2,3.2): bx(-1,y,3.5,12.6,.16,1.1,pan,0,.03)
+    for x in(-7.3,5.3): bx(x,0,3.5,.16,6.4,1.1,pan,0,.03)
     for x in(-6.5,4.6):
-        for y in(-3,3): bx(x,y,0,.7,.7,2.2,gd)
+        for y in(-2.6,2.6): bx(x,y,0,.7,.7,3.5,gd)
 def flake():
     V,F=[],[]; n=8
     for z in(0,.07):
@@ -187,11 +192,11 @@ def crushing(v):
     bx(-32,66,0,8,6,60,g); bx(-32,66,52,11,8,7,g,0,.2)
     for y in range(-10,80,18): bx(-27,y,0,.9,.9,43,st)
     # shared oil channel in the floor, sumps, cake on the floor
-    pan=D.materials['pan']; tk=[(-1.5,-7.4+y) for y in(0,25)]
+    pan=D.materials['pan']; tk=[(-1.2,-9.6+y) for y in(0,25)]
     for x,y in tk:
-        for dx,dy,w,d in((0,-2.1,6.4,.14),(0,2.1,6.4,.14),(-3.2,0,.14,4.3),(3.2,0,.14,4.3)): bx(x+dx,y+dy,0,w,d,3.0,pan,0,.03)
-        bx(x,y,0,6.4,4.3,.15,pan,0,0); bx(x,y+3.0,2.15,1.5,2.6,.12,pan,0,.03,(.16,0,0))
-        for s in(-.75,.75): bx(x+s,y+3.0,2.2,.1,2.6,.5,pan,0,.02,(.16,0,0))
+        for dx,dy,w,d in((0,-2.1,6.4,.14),(0,2.1,6.4,.14),(-3.2,0,.14,4.3),(3.2,0,.14,4.3)): bx(x+dx,y+dy,0,w,d,1.7,pan,0,.03)
+        bx(x,y,0,6.4,4.3,.15,pan,0,0); bx(x,y+4.6,3.25,1.6,4.6,.12,pan,0,.03,(.09,0,0))
+        for s in(-.75,.75): bx(x+s,y+4.6,3.3,.1,4.6,.55,pan,0,.02,(.09,0,0))
     fk=[flake() for _ in range(6)]
     for y0 in(0,25):
         for i in range(520 if y0==0 else 220):
@@ -204,11 +209,13 @@ def crushing(v):
     for (x,y,r) in((21,34,.3),(23.6,36,.8)): gltf('Barrel_01',(x,y,0),r)
     bx(-40,20,0,7,3,22,worn('panel',(.40,.42,.42),.4,dirt=.5)); gltf('hand_truck',(24,14,0),2.2)
     fo=film_oil(); thr=film_oil('threadoil',(.55,.27,.008)); spo=liquid('spoutoil',(.91,.73,.02),3.6); xs=[-5.6+i*.53+R.uniform(-.1,.1) for i in range(19)]; ys=[R.uniform(-1.2,.6) for _ in xs]
+    wh=[D.objects['turnworm'],D.objects['turnbig']]; gh=obj('mvarea',[(x,y,z) for x,q0 in((8.3,3.4),(-16.4,5.6)) for y in(-q0,q0) for z in(9.5-q0,9.5+q0)],[]); gh.hide_render=True
     def step(t):
         for k,y0 in enumerate((0,25)):
-            tray_oil(f'mvtray{k}',-7.2,5.2,y0-3.6,y0+3.6,2.95,fo,t); x,y=tk[k]; tray_oil(f'mvsump{k}',x-3.1,x+3.1,y-2,y+2,1.75,fo,t,0,40,20)
-            stream([(x,y+1.8,2.55),(x,y+1.35,2.35),(x,y+1.05,1.75)],.42,spo,t,2,.10,f'mvsp{k}')
-        for i,x in enumerate(xs): thread(f'mvth{i}',x,ys[i],7.55,2.95,.045+.035*(i%3==0),thr,t,i*.37)
+            tray_oil(f'mvtray{k}',-7.2,5.2,y0-3.1,y0+3.1,4.3,fo,t); x,y=tk[k]; tray_oil(f'mvsump{k}',x-3.1,x+3.1,y-2,y+2,1.05,fo,t,0,40,20)
+            tray_oil(f'mvlip{k}',x-.68,x+.68,y+2.35,y+6.6,3.62,fo,t,0,10,30,.02); stream([(x,y+2.6,3.55),(x,y+2.0,3.35),(x,y+1.6,2.4),(x,y+1.45,1.05)],.34,spo,t,3,.12,f'mvsp{k}')
+        for i,x in enumerate(xs): (drops if i%3==1 else thread)(f'mvth{i}',x,ys[i],7.55,4.3,.11 if i%3==1 else .05+.04*(i%3==0),thr,t,i*.37)
+        for o,q0 in zip(wh,(1/6,1/3)): o.rotation_euler.x=q0*t*2*math.pi
         for o,(p,a,b,c) in zip(ff,q): u=(p+t)%1; o.location=(15.4+a*.6+.5*u,b,9-7*u*u); o.rotation_euler=(c+u*6.283,c,0)
     if v=='p': cam((11,-46,18.5),(-1.6,3,12.5),25,(0,-.11),focus=(0,-3,10))
     else: cam((15,-38,18),(-2,4,13),25,(-.17,0),focus=(0,-3,10))
@@ -275,7 +282,7 @@ def filtering(v):
     def step(t):
         for k,(ox,oy) in enumerate(((0,0),(1,23))):
             tray_oil(f'mvtr{k}',ox-8.3,ox+20.4,oy-5.75,oy-3.45,5.75,fo,t,.12,140,12,.028)
-            for i,r,ph in act: thread(f'mv{k}_{i}',ox-4.6+i*.88,oy-4.72,7.5,5.75,r,thr,t,ph)
+            for i,r,ph in act: (drops if i%4==2 else thread)(f'mv{k}_{i}',ox-4.6+i*.88,oy-4.72,7.5,5.75,.12 if i%4==2 else r,thr,t,ph)
         stream([(20.3,-4.6,5.66),(21.0,-4.6,5.5),(21.7,-4.6,4.5),(21.9,-4.6,3.2)],.5,spo,t,3,.10,'mvspout'); p=oil_pool(2.7,3.2,fo,(.1,0),t,'mvdrum',.4,.05,50,72,1); p.location=(tx,ty,0)
     if v=='p': cam((39,-32,20),(9.5,0,11),25,(0,-.12),focus=(12,-4,9))
     else: cam((36,-28,18),(8,3,12),26,(-.15,0),focus=(4,-4,9))
@@ -343,11 +350,8 @@ def bottling(v):
         for x in range(-70,71,7): rcyl(.07,(x,y*1.3,H-.3),(x,y*1.3,H+1.6),s_,.01,10)
     def full():
         g=bottle('k',h)
-    full_=collect('bfull',full); empty=collect('bempty',lambda:bottle('k',h,cap=None,fill=30)); N=8; half=[collect(f'bh{i}',lambda i=i:bottle('k',h,cap=None,fill=300+i*78)) for i in range(N)]
-    x0=-9; 
-    for i in range(26): stand(empty,(x0-p*(i+1),0,H),R.uniform(-.1,.1))
-    for i in range(N): stand(half[i],(x0+p*i,0,H),0)
-    for i in range(34): stand(full_,(x0+p*(N+i),0,H),R.uniform(-.12,.12))
+    N=8; K=N+3; full_=collect('bfull',full); empty=collect('bempty',lambda:bottle('k',h,cap=None,fill=0)); brim=collect('bbrim',lambda:bottle('k',h,cap=None)); x0=-9; line=[]
+    for i in list(range(-26,0))+list(range(N,N+34)): e=stand(empty if i<0 else brim if i<K else full_,(x0+p*i,0,H),R.uniform(-.1,.1)); line.append((e,i))
     # inline filler: gantry, product tank, eight valves and hoses; capper after it
     xc=x0+p*3.5
     for x in(xc-7.6,xc+7.6):
@@ -356,17 +360,26 @@ def bottling(v):
         for y in(-3.4,3.4): bx(xc,y,z,16.2,1,1,s_,0,.05)
     bx(xc,2.2,14.6,12.6,1.2,1.3,s_); rcyl(2.6,(xc-6.6,0,23.2),(xc+6.6,0,23.2),s_,.5,96); bx(xc,-3.5,20.5,15,.35,5.0,red,0,.06)
     oilm=liquid('pourf',(.90,.70,.02),13); hose=pbr('hosec',(.75,.72,.62),.25,0,.5)
-    for i in range(N):
-        x=x0+p*i; rcyl(.3,(x,0,H+3.75),(x,0,H+5.9),s_,.05,32); rcyl(.42,(x,0,H+4.6),(x,0,H+5.2),s_,.06,32); lathe('nozz',[(0,-.55),(.15,-.55),(.17,-.4),(.3,0),(0,0)],s_,32).location=(x,0,H+3.75); bx(x,1.1,H+5.0,.35,2.2,.35,s_); V,F,M,U=[],[],[],[]; tube(V,F,M,U,[Vector(q) for q in spline([(x,0,H+5.8),(x,-.1,H+8),(x,.8,H+10.5),(x,.4,H+12.2)],6)],.22,.22,0,14); obj('hosep',V,F,hose)
-    xk=x0+p*(N+3); bx(xk,3.6,0,4,3,24,red,0,.1); bx(xk,1.0,15.4,2.8,5,2.2,s_); rcyl(.62,(xk,0,H+3.35),(xk,0,15.6),s_,.08,48); motor(xk,1.2,18.6,worn('mblue',(.05,.12,.22)),3,1.1)
+    def valve():
+        rcyl(.3,(0,0,3.75),(0,0,5.9),s_,.05,32); rcyl(.42,(0,0,4.6),(0,0,5.2),s_,.06,32); lathe('nozz',[(0,-.55),(.15,-.55),(.17,-.4),(.3,0),(0,0)],s_,32).location=(0,0,3.75); bx(0,1.1,5.0,.35,2.2,.35,s_); V,F,M,U=[],[],[],[]; tube(V,F,M,U,[Vector(q) for q in spline([(0,0,5.8),(0,-.1,8),(0,.8,10.5),(0,.4,12.8)],6)],.22,.22,0,14); obj('hosep',V,F,hose)
+    vc=collect('valve',valve); vs=[stand(vc,(0,0,H)) for _ in range(N)]
+    xk=x0+p*(N+3); bx(xk,3.6,0,4,3,24,red,0,.1); bx(xk,1.0,15.4,2.8,5,2.2,s_); hd=collect('caphead',lambda:(rcyl(.62,(0,0,2.72),(0,0,6.9),s_,.08,48),rcyl(.75,(0,0,2.66),(0,0,3.0),D.materials['machred'],.06,48))); hs=stand(hd,(xk,0,H)); motor(xk,1.2,18.6,worn('mblue',(.05,.12,.22)),3,1.1)
     bx(xc+11.5,6.5,0,5,2.6,18,worn('panel',(.40,.42,.42),.4,dirt=.3),.2); bx(xc+11.5,5.1,12.6,3.2,.12,2.2,pbr('screen',(.02,.05,.07),.1,0,1)); bolts([(xc+10.2+i*.9,5.15,11) for i in range(4)],.25,(math.pi/2,0,0),red)
     ct=collect('ct',lambda:carton(3.6,2.7,3.5))
     for i in range(7):
         for j in range(3):
             for k in range(5-(j==0)*2): stand(ct,(8+i*3.75,24+j*2.9,k*3.55),R.gauss(0,.02))
     tc=collect('tank',lambda:tank(8.5,40)); stand(tc,(-22,52,0)); stand(tc,(-2,56,0)); rcyl(.5,(xc,3,26),(xc,3,46),s_); rcyl(.5,(xc,3,46),(-2,48,46),s_)
+    gh=obj('mvarea',[(x,y,z) for x in(-46,20) for y in(-1.2,1.2) for z in(H-.1,H+6)],[]); gh.hide_render=True; hold=[]
     def step(t):
-        for i in range(N): x=x0+p*i; lv=(300+i*78)*PX*h/3.4; stream([(x,0,H+3.2),(x,0,H+2.7),(x,0,H+lv)],.062,oilm,(t+i*.17)%1,4,.12,f'mvf{i}',12)
+        for o in hold: [D.objects.remove(c) for c in list(o.children)]; D.objects.remove(o)
+        hold.clear()
+        for e,i in line: e.location.x=x0+p*(i+t)
+        for i in range(N):
+            u=i+t; x=x0+p*u; lv=max(24,min(985,(u-.45)/7*985)); g=bottle('k',h,cap=None,fill=lv); g.location=(x,0,H); hold.append(g)
+            up=1.5*(1-ss(u,0,.45))+1.5*ss(u,7.55,8); vs[i].location=(x,0,H+up); on=.45<u<7.5
+            stream([(x,0,H+3.2),(x,0,H+2.7),(x,0,H+max(.05,lv*PX*h/3.4-.01))],.075 if on else .0005,oilm,(2*t+i*.17)%1,3,.2,f'mvf{i}',12)
+        hs.location.z=H+1.5*ss(t,.12,.45)*(1-ss(t,.6,.95))
     if v=='p': cam((13.5,-17,15.6),(-.6,0,12.4),25,(0,-.11),focus=(-1,-1,11))
     else: cam((10,-17,14.5),(-2.5,1,13),26,(-.12,0),focus=(-2,-1,11))
     return step
@@ -380,4 +393,4 @@ def gltf(n,loc,rot=0,s=10):
 SC+=[None]*(9-len(SC)); SC[3],SC[4],SC[5],SC[8]=crushing,filtering,bottling,cleaning
 if __name__=='__main__':
     i,v,w,h,sp,out=int(sys.argv[1]),sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),sys.argv[6]
-    import time; t0=time.time(); s=reset(w,h,sp); random.seed(7); st=SC[i](v); st and st(0); t=time.time(); render(out); print(SC[i].__name__,v,'build',round(t-t0,1),'render sec',round(time.time()-t,1),flush=True)
+    import time; t0=time.time(); s=reset(w,h,sp); random.seed(7); st=SC[i](v); st and st(float(os.environ.get('T','.3'))); t=time.time(); render(out); print(SC[i].__name__,v,'build',round(t-t0,1),'render sec',round(time.time()-t,1),flush=True)
