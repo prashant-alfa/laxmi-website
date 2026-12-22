@@ -7,8 +7,6 @@ A static site with no build step: upload `index.html`, `css`, `js` and `assets` 
 - `js/main.js`: languages, products, enquiry form, films. `PHONE` at the top is the WhatsApp number that receives enquiries
 - `assets/packs`: pack photos. `assets/films`: one film and one still per step, `-p` for phones and `-l` for wide screens
 
-**Work in progress:** the stills in `assets/films` are low-resolution previews. The `.mp4` films, the Kesariveer pack pictures and the turning bottles are still to be added.
-
 ## Films (`render/`)
 
 Made with Blender's Python module (`pip install bpy pillow`). Scanned surfaces and lighting come from Poly Haven (CC0): run `get_assets.py` inside `render/ph`, for example `python3 ../get_assets.py t:concrete_floor_02:2k h:bloem_field_sunrise:2k m:cement_bag:1k`.
