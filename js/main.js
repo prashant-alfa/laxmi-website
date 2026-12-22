@@ -80,13 +80,14 @@ new IntersectionObserver((es, o) => { if (es.at(-1).isIntersecting) { near = tru
 
 sizes(); setLang(lang); show();
 
-/* ---------- the journey: eight films, one per step ---------- */
+/* ---------- the journey: nine films, one per step ---------- */
 const journey = $('#journey'), caps = $$('.cap'), steps = $$('[data-step]'), stage = $('.stage'), films = $$('.film'), tall = matchMedia('(max-aspect-ratio: 1/1)');
+const FILM = [0, 1, 2, 8, 3, 4, 5, 6, 7], LAST = FILM.length - 1; // file number for each step
 let now = 0, inView = true;
-const span = () => journey.offsetHeight - stage.offsetHeight, where = () => Math.max(0, Math.min(1, -journey.getBoundingClientRect().top / span())) * 7;
+const span = () => journey.offsetHeight - stage.offsetHeight, where = () => Math.max(0, Math.min(1, -journey.getBoundingClientRect().top / span())) * LAST;
 const saver = navigator.connection?.saveData; // people saving data get the still pictures
 function load(i, film) {
-  const v = films[i]; if (!v) return; const base = `assets/films/${i}-${tall.matches ? 'p' : 'l'}`;
+  const v = films[i]; if (!v) return; const base = `assets/films/${FILM[i]}-${tall.matches ? 'p' : 'l'}`;
   if (v.dataset.base !== base) { v.dataset.base = base; v.poster = base + '.webp'; v.removeAttribute('src'); if (v.readyState) v.load(); }
   if (film && !still && !saver && !v.getAttribute('src')) { v.preload = 'auto'; v.src = base + '.mp4'; }
 }
@@ -99,7 +100,7 @@ function setStage(i, force) {
 }
 function head() { $('header').classList.toggle('solid', journey.getBoundingClientRect().bottom <= 60); }
 function follow() { const p = where(), i = Math.round(p); setStage(i); if (!still) films[i].style.transform = `scale(${(1.025 + (p - i) * 0.05).toFixed(4)})`; } // slow push-in that follows the thumb
-const goTo = i => scrollTo({ top: journey.offsetTop + span() * i / 7, behavior: still ? 'auto' : 'smooth' });
+const goTo = i => scrollTo({ top: journey.offsetTop + span() * i / LAST, behavior: still ? 'auto' : 'smooth' });
 steps.forEach((s, i) => s.addEventListener('click', () => goTo(i)));
 let queued = false; addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; follow(); }); }, { passive: true });
 tall.addEventListener('change', () => setStage(now, true)); document.addEventListener('visibilitychange', play); addEventListener('pointerdown', play, { passive: true }); // a tap starts films that battery saver held back

@@ -13,5 +13,5 @@ A static site with no build step: upload `index.html`, `css`, `js` and `assets` 
 
 Made with Blender's Python module (`pip install bpy pillow`). Scanned surfaces and lighting come from Poly Haven (CC0): run `get_assets.py` inside `render/ph`, for example `python3 ../get_assets.py t:concrete_floor_02:2k h:bloem_field_sunrise:2k m:cement_bag:1k`.
 
-- `kit.py`: bottles, jars, tins, oil, flowers, light and camera. `scenes.py`: the steps
-- `python3 film.py SCENE p|l` renders frames; `encode.sh "0_p 3_p"` turns them into web films
+- `kit.py`: bottles, jars, tins, oil, flowers, light and camera. `scenes.py`: marble, field and kitchen scenes. `factory.py`: the mill (cleaning, pressing, filtering, bottling)
+- `bash queue.sh` renders everything, phones first; `encode.sh "0_p 3_p"` turns frames into web films

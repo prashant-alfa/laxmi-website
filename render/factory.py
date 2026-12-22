@@ -1,7 +1,7 @@
 """The mill at true scale. Here 1 unit = 10 cm, so an expeller is 26 units (2.6 m) long and people look from about z=16."""
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from scenes import *
 from mathutils import Euler
-def worn(name,color,rough=.45,metal=0,dirt=.8,chips=.5,ao=2.2,streak=.7):
+def worn(name,color,rough=.45,metal=0,dirt=.8,chips=.5,ao=2.2,streak=.28):
     """machine paint that has worked for years: grease in the corners, runs, dust on top, bare metal on the edges"""
     m,t,b=node_mat(name)
     if t is None: return m
@@ -71,7 +71,7 @@ def motor(x,y,z,m,L=5,r=1.7):
 def stain(m):
     t=m.node_tree; N,L=t.nodes,t.links; b=N['Principled BSDF']; tc=N.new('ShaderNodeTexCoord'); n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=.085; n.inputs['Detail'].default_value=8; n.inputs['Distortion'].default_value=.6; L.new(tc.outputs['Object'],n.inputs['Vector']); r=N.new('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; r.inputs[1].default_value=.50; r.inputs[2].default_value=.64; L.new(n.outputs[0],r.inputs[0])
     for sock,to in(('Base Color',(.045,.032,.02,1)),('Roughness',.16)):
-        src=b.inputs[sock].links[0].from_socket; x=N.new('ShaderNodeMix'); k=N.new('ShaderNodeMath'); k.operation='MULTIPLY'; k.inputs[1].default_value=.72; L.new(r.outputs[0],k.inputs[0]); L.new(k.outputs[0],x.inputs[0])
+        src=b.inputs[sock].links[0].from_socket; x=N.new('ShaderNodeMix'); k=N.new('ShaderNodeMath'); k.operation='MULTIPLY'; k.inputs[1].default_value=.42; L.new(r.outputs[0],k.inputs[0]); L.new(k.outputs[0],x.inputs[0])
         if sock=='Base Color': x.data_type='RGBA'; L.new(src,x.inputs[6]); x.inputs[7].default_value=to; L.new(x.outputs[2],b.inputs[sock])
         else: L.new(src,x.inputs[2]); x.inputs[3].default_value=to; L.new(x.outputs[0],b.inputs[sock])
 def hall(windows='l',bay=(-48,95)):
@@ -105,7 +105,7 @@ def hall(windows='l',bay=(-48,95)):
         for k in range(12): beam((X+k*12,y,53.3 if k%2 else 58.6),(X+k*12+12,y,58.6 if k%2 else 53.3),.6,.6,st)
     world('industrial_workshop_foundry',.35,2.6)
     area((X+3,10,36),(10,0,6),50,62000,(.93,.96,1),22); area((10,Y-3,38),(0,0,8),60,30000,(1,.97,.92),20); area((30,-20,60),(5,5,0),34,20000,(1,.96,.9)); area((35,-60,30),(0,0,8),22,9000,(1,.95,.88))
-    sun((.80,.34,-.50),7,(1,.88,.70),.6); return st
+    sun((.80,.34,-.50),7,(1,.88,.70),.6); C.scene.view_settings.exposure=.22; return st
 def tray_oil(name,x0,x1,y0,y1,z,mat,t,drop=0,nx=90,ny=14,amp=.03):
     V=[];F=[]
     for i in range(nx+1):
@@ -123,7 +123,7 @@ def film_oil(name='filmoil',col=(.27,.115,.004),rough=.05):
     return m
 def thread(name,x,y,z1,z0,r,m,t,ph=0,seg=10): return stream([(x,y,z1),(x,y,z1+(z0-z1)*.35),(x,y,z0)],r,m,(t+ph)%1,2,.14,name,seg)
 def expeller():
-    g=worn('paintA',GREY,.42,dirt=1.15,chips=.75); gd=worn('paintB',(.20,.23,.22),.45); oc=worn('paintC',OCH,.4,dirt=1.35,chips=.7); st=worn('bare',(.42,.40,.37),.36,1,dirt=.75,chips=0); dk=worn('oily',(.10,.075,.05),.24,.6,dirt=1,chips=0); Z=9.5
+    g=worn('paintA',(.29,.34,.315),.40,dirt=.62,chips=.35); gd=worn('paintB',(.20,.23,.22),.45); oc=worn('paintC',OCH,.4,dirt=.9,chips=.35); st=worn('bare',(.42,.40,.37),.36,1,dirt=.75,chips=0); dk=worn('oily',(.10,.075,.05),.24,.6,dirt=1,chips=0); Z=9.5
     # gear housing on its pedestal
     rcyl(5,(-13.2,0,Z),(-7.4,0,Z),g,.5,96); bx(-10.3,2.4,Z-5,5.6,5.2,10,g,.4,.15); bx(-10.3,0,0,7.4,10.5,1.6,g,0,.1); bx(-10.3,0,1.4,5.2,8.4,4,g,0,.12)
     for s in(-1,1): beam((-10.3,s*5,1.2),(-10.3,s*3.4,6.2),5.2,.5,g)
