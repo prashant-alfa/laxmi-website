@@ -294,11 +294,11 @@ def oil_pool(r,z,mat,centre,t=0,name='pool',depth=.3,amp=.012,n=90,seg=140,foot=
     F.append(tuple(range(b,b+seg))[::-1]); o=D.objects.get(name)
     if o: o.data.vertices.foreach_set('co',[c for v in V for c in v]); o.data.update(); return o
     return obj(name,V,F,mat)
-def _cam():
+def cam_reset():
     for o in [o for o in D.objects if o.type=='CAMERA']: D.objects.remove(o)
 def shot(variant,target,H,az=0,el=6,lens=82,f=.32,focus=None,up=.13,side=.30,Hl=None):
     """same set, two cameras: p = phone (subject in the upper part), l = desktop (subject on the right)"""
-    _cam()
+    cam_reset()
     if variant=='l': H=Hl or H*.66
     d=H*lens/24; a,e=math.radians(az),math.radians(el); T=Vector(target); loc=T+Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)))*d
     return camera(loc,T,lens,f,focus or target,(0,-up) if variant=='p' else (-side*9/16*1.0,0))

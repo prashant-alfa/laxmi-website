@@ -60,70 +60,6 @@ def bolts(places,r,axis,mat):
 def cyl(r,p,q,mat,name='cyl',seg=96,bev=.015):
     p,q=Vector(p),Vector(q); L=(q-p).length; o=lathe(name,[(0,0),(r-bev,0),(r,bev),(r,L-bev),(r-bev,L),(0,L)],mat,seg); o.location=p; o.rotation_euler=(q-p).to_track_quat('Z','Y').to_euler(); return o
 def paint(name,c): return pbr(name,c,.36,0,.35,bump=.10,scale=7)
-def press(v):
-    world('industrial_workshop_foundry',.55,2.6); st=steel(rough=.24,bump=.012); dk=steel('darksteel',.38,.15,(.22,.21,.2)); gr=paint('machine',LIN('0e5a3c')); yl=paint('machy',LIN('e0a80c'))
-    plane(20,20,scan('conc','concrete_floor_02',.16,.8,-.12),(0,0,-1.2)); area((-4,-5,7),(0,0,2),2.5,420,(1,.93,.84)); area((5,2,4),(0,0,2),1.5,260,(1,.8,.55),4)
-    # gearbox, bearing block, bed
-    a=rbox(1.5,2.0,2.7,.12,gr,1.0,.06); a.location.x=-2.75; b=rbox(.7,1.8,2.3,.12,gr,1.0,.06); b.location.x=2.25; rbox(7.2,2.3,.34,.05,gr,.72,.05); rbox(3.9,1.5,.1,.04,st,1.3,.02).location.x=-.05
-    for x in(-3.0,3.0): rbox(.42,1.9,1.94,.04,gr,-1.2,.03).location.x=x
-    rbox(5.8,.12,1.5,0,gr,-.9,.02).location.y=.75
-    bolts([(-3.3+i*1.1,-1.02,1.3+k*2.0) for i in(0,1) for k in(0,1)]+[(2.0+i*.5,-.92,1.3+k*1.7) for i in(0,1) for k in(0,1)],.12,(math.pi/2,0,0),st); cyl(.62,(-2.0,0,2.5),(-1.8,0,2.5),st)
-    # barrel: steel bars with fine slits, clamped by heavy rings
-    for i in range(30):
-        an=i/30*2*math.pi; o=rbox(3.8,.128,.12,0,st,-.06,.014); o.rotation_euler.x=an; o.location=(.05,-math.sin(an)*.66,2.5+math.cos(an)*.66)
-    cyl(.6,(-1.85,0,2.5),(1.95,0,2.5),liquid('film',dens=30)) 
-    for x in(-1.35,-.45,.45,1.35):
-        o=lathe('ring',spline([(.75,-.13),(.96,-.13),(1.0,-.09),(1.0,.09),(.96,.13),(.75,.13)],2)+[(.75,-.13)],gr,96); o.location=(x,0,2.5); o.rotation_euler.y=math.pi/2
-        bolts([(x-.0,-1.0,2.5)],.13,(math.pi/2,0,0),st); rbox(.3,.34,.34,0,gr,2.33,.03).location=(x,-.93,0)
-    # hopper full of seed
-    hp=lathe('hop',[(.34,0),(1.15,1.15),(1.2,1.5),(1.17,1.5),(1.12,1.17),(.31,.02),(.34,0)],st,4); hp.rotation_euler.z=math.pi/4; hp.location=(-1.0,0,3.3); hp.data.polygons.foreach_set('use_smooth',[False]*len(hp.data.polygons)); hp.modifiers.new('b','BEVEL').width=.02; rbox(.6,.6,.5,.04,gr,3.05,.03).location.x=-1.0
-    sm=seed_mesh(r=.05); scatter(sm,[(-1.0+R.uniform(-.73,.73),R.uniform(-.73,.73),4.62+R.uniform(-.05,.1),1) for _ in range(1500)]); rbox(1.5,1.5,.05,0,pbr('under',(.01,.005,.004),1),4.55,0).location.x=-1.0
-    # beads and threads of fresh oil under the barrel, collecting tray, spout, steel pail
-    oil=liquid(); thr=liquid('thread',(.90,.70,.02),26); xs=[-1.0+i*.29 for i in range(9)]
-    tr=rbox(3.7,1.45,.04,0,oil,1.45,.01); tr.location.x=-.05
-    for y in(-.74,.74): rbox(3.9,.05,.3,0,st,1.36,.015).location.y=y
-    rbox(.62,.9,.05,0,st,1.3,.015).location=(.55,-1.05,0)
-    pail=lathe('pail',spline([(.01,.02),(.95,.02),(1.0,.08),(1.12,1.0),(1.18,1.05),(1.13,1.08),(1.08,1.0),(.95,.12),(.01,.08)],6),st,140); pail.location=(.55,-1.75,-1.1); rbox(3.2,2.2,.1,0,gr,-1.22,.02).location=(.55,-1.75,0)
-    def step(t):
-        for i,x in enumerate(xs): 
-            if i!=5: stream([(x,-.2-.1*(i%3),1.86),(x,-.2-.1*(i%3),1.65),(x,-.2-.1*(i%3),1.47)],.026+.01*(i%2),thr,(t+i*.37)%1,2,.18,f'th{i}',12)
-        stream([(.55,-1.42,1.36),(.55,-1.6,1.3),(.55,-1.72,.95),(.55,-1.75,.2),(.55,-1.75,-.42)],.11,oil,t,5,.12)
-        p=oil_pool(1.03,-.40,oil,(0,0),t,depth=.5); p.location=(.55,-1.75,0)
-    shot(v,(.12,-.6,1.75),9.0,16,14,f=.4,focus=(.4,-1.2,1.6),up=.12,Hl=6.6); return step
-def filt(v):
-    world('industrial_workshop_foundry',.8,4.4); st=steel(rough=.24,bump=.008); plane(20,20,scan('conc','concrete_floor_02',.16,.8,-.12),(0,0,-.35)); area((-4,-4,7),(0,0,3),2.2,420,(1,.95,.88)); area((3.5,4.5,4.5),(0,0,2.5),2.6,900,(1,.88,.68),5); area((-3.5,4,2),(0,0,1.5),2,420,(1,.95,.85),4)
-    gl=liquid('glass',dens=0,ior=1.5); raw=liquid('raw',(.62,.36,.02),7); mid=liquid('mid',(.87,.62,.02),5.5); fine=liquid('fine',(.955,.835,.02),2.6); t1=liquid('t1',(.80,.55,.02),24); t2=liquid('t2',(.90,.72,.02),20); cloth=scan('cloth','hessian_230',1.1,1,0,tint=(2.6,2.35,2.0),box=True)
-    slab=scan('bench','kitchen_wood',.35,.6,0,tint=(1.15,.68,.40),box=True); rbox(5.2,3.4,.35,.1,slab,-.35,.04)
-    lathe('jarglass',spline([(.01,.0),(1.0,.0),(1.12,.05),(1.16,.2),(1.16,1.75),(1.19,1.82),(1.16,1.87),(1.10,1.82),(1.09,1.7),(1.09,.24),(1.03,.12),(.01,.1)],7),gl,180)
-    for zz in(2.62,4.15):
-        lathe('sieve',spline([(1.22,0),(1.27,0),(1.28,.04),(1.28,.62),(1.33,.66),(1.30,.71),(1.24,.69),(1.23,.6),(1.22,.04)],5)+[(1.22,0)],st,180).location.z=zz
-        lathe('clothb',spline([(.01,-.17),(.5,-.14),(1.0,-.03),(1.24,.06)],8),cloth,120).location.z=zz; lathe('band',[(1.285,.16),(1.31,.17),(1.31,.29),(1.285,.30)],cloth,120).location.z=zz
-        cyl(.05,(1.27,.35,zz+.3),(1.8,.75,zz+.3),st); rbox(.24,.24,.3,.03,st,zz+.15,.02).location=(1.8,.75,0)
-    cyl(.075,(1.8,.75,0),(1.8,.75,6.0),st); cyl(.3,(1.8,.75,0),(1.8,.75,.09),st)
-    cyl(.17,(0,0,5.55),(0,0,6.1),st); lathe('elb',spline([(0,-.22),(.22,-.2),(.25,0),(.22,.2),(0,.22)],5),st).location=(0,0,6.2); cyl(.17,(0,0,6.2),(-3.4,.8,6.2),st)
-    lathe('rawfill',[(0,-.12),(.5,-.1),(1.0,.0),(1.215,.08),(1.215,.1),(0,.1)],raw,140).location.z=4.15; lathe('midfill',[(0,-.12),(.5,-.1),(1.0,.0),(1.215,.08),(1.215,.1),(0,.1)],mid,140).location.z=2.62
-    pts=[(math.cos(a)*r,math.sin(a)*r,-.17+.14*r*r) for r,n in((.0,1),(.34,5),(.68,9)) for a in [k/n*6.283+.3 for k in range(n)]]
-    def step(t):
-        stream([(0,0,5.55),(0,0,5.2),(0,0,4.68)],.12,raw,t,3,.12,'in'); p=oil_pool(1.215,4.66,raw,(0,0),t,'poolA',.4,.012,60,foot=1); oil_pool(1.215,3.1,mid,pts[3][:2],t,'poolB',.37,.008,60,foot=1); oil_pool(1.10,1.3,fine,pts[8][:2],t,'poolC',1.19,.010,60,foot=1)
-        for i,(top,bot,m) in enumerate(((4.15,3.1,t1),(2.62,1.3,t2))):
-            for j,(x,y,z) in enumerate(pts): stream([(x,y,top+z),(x*.98,y*.98,top+z-.3),(x*.96,y*.96,bot)],.032,m,(t+j*.31)%1,2,.10,f's{i}_{j}',12)
-    shot(v,(.1,0,2.95),10.4,8,11,f=.36,up=.11,Hl=7.2); return step
-def fillline(v):
-    world('industrial_workshop_foundry',.75,.9); st=steel(rough=.24,bump=.012); area((-5,-5,8),(0,0,2),3,520,(1,.96,.9)); area((4,4,5),(0,0,2),2.5,420,(1,.88,.7),4); plane(20,20,scan('conc','concrete_floor_02',.16,.8,-.12),(0,0,-2.2))
-    rbox(16,2.0,.5,0,st,-.62,.04); belt=pbr('belt',(.035,.037,.04),.42,bump=.1)
-    for i in range(46): rbox(.315,1.56,.1,0,belt,-.1,.018).location.x=-7.3+i*.325
-    for y in(-.88,.88):
-        cyl(.045,(-8,y,.95),(8,y,.95),st); 
-        for x in(-4.35,-1.45,1.45,4.35): cyl(.035,(x,y,-.4),(x,y,.95),st)
-    S=1.45; f=1.0; g=bottle('k',3.4*f,cap=None,fill=40); g.location=(-2*S,0,0); a=bottle('k',3.4*f,cap=None,fill=560); a.location=(-S,0,0)
-    for k in(0,1,2,3): b=bottle('k',3.4*f); b.location=(k*S,0,0); b.rotation_euler.z=.08*(k%2)
-    for x in(-2.2,.72): rbox(.2,.2,6.2,.02,st,-.4,.02).location=(x,1.25,0)
-    rbox(3.6,.75,.62,.05,paint('machr',LIN('b00a10')),5.0,.05).location=(-.74,1.0,0)
-    for x in(-S,0): rbox(.42,1.3,.34,.03,st,4.72,.03).location=(x,.35,0)
-    cyl(.17,(-S,0,3.95),(-S,0,4.8),st); lathe('noz',[(0,3.62),(.075,3.62),(.085,3.66),(.12,3.9),(.17,3.98),(0,4.0)],st).location.x=-S; cyl(.24,(0,0,3.62),(0,0,4.8),st); cyl(.05,(-S-.1,0,4.35),(-S-1.1,.8,5.0),pbr('hose',(.02,.02,.02),.4))
-    oil=liquid('pourf',(.90,.70,.02),13)
-    def step(t): stream([(-S,0,3.62),(-S,0,3.2),(-S,0,560*PX-.01)],.055,oil,t,6,.14)
-    shot(v,(-.45,0,2.35),8.6,14,7,f=.3,focus=(-1.0,-.4,2),up=.13,Hl=6.4,side=.2); return step
 def packs(v):
     marble_room()
     def at(o,x,y,z=0,r=0): o.location=(x,y,z); o.rotation_euler.z=r
@@ -150,7 +86,7 @@ def kitchen(v):
         for o,(a,r,p,h) in zip(sd,q): u=(p+t)%1; o.location=(math.cos(a)*r,math.sin(a)*r,1.73+h*4*u*(1-u)); o.rotation_euler=(a+6.283*u*(h>0),a,0)
         for i,o in enumerate(fl): a=i/30*6.283; k=1+.22*math.sin(6.283*(2*t)+i*2.4)+.1*math.sin(6.283*3*t+i*1.7); o.location=(math.cos(a)*.76,math.sin(a)*.76,.24); o.rotation_euler=(0,.62,a); o.scale=(1,1,k)
     shot(v,(-.5,0,2.3),10.2,10,14,f=.3,focus=(0,-.8,1.9),up=.12,Hl=6.7); return step
-SC=[hero,field,seedscene,press,filt,fillline,packs,kitchen]
+SC=[hero,field,seedscene,None,None,None,packs,kitchen] # the mill itself is in factory.py
 if __name__=='__main__':
     i,v,w,h,sp,out=int(sys.argv[1]),sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]),sys.argv[6]
     s=reset(w,h,sp); random.seed(7); st=SC[i](v)

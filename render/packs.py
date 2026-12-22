@@ -20,7 +20,7 @@ for w in what:
     if kind=='s':
         n=int(w[2]); g,h=pack(b,n)
         if n>5: g.rotation_euler.z=.16
-        _cam(); H=max(3.6,h*1.26); shot('p',(0,0,h*.5),H,0,7,f=.34,focus=(0,-.5,h*.5),up=.02); render(f'{W0}/{b}-{n}.jpg'); print(w,flush=True)
+        cam_reset(); H=max(3.6,h*1.26); shot('p',(0,0,h*.5),H,0,7,f=.34,focus=(0,-.5,h*.5),up=.02); render(f'{W0}/{b}-{n}.jpg'); print(w,flush=True)
     else:
         g,h=pack(b,3); shot('p',(0,0,h*.5),h*1.26,0,7,f=.34,focus=(0,-.5,h*.5),up=.02); s.render.use_border=True; s.render.border_min_x,s.render.border_max_x,s.render.border_min_y,s.render.border_max_y=.2,.8,0,1
         lab=[o for o in g.children if o.name.startswith('label')][0]; r0=lab.rotation_euler.z; s.render.use_crop_to_border=True; base=None; s.render.image_settings.file_format='PNG'
