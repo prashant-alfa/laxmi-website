@@ -105,4 +105,9 @@ steps.forEach((s, i) => s.addEventListener('click', () => goTo(i)));
 let queued = false; addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; follow(); }); }, { passive: true });
 tall.addEventListener('change', () => setStage(now, true)); document.addEventListener('visibilitychange', play); addEventListener('pointerdown', play, { passive: true }); // a tap starts films that battery saver held back
 new IntersectionObserver(es => { inView = es.at(-1).isIntersecting; play(); }).observe(journey);
+// some browsers refuse a film that the host cannot send in pieces: fetch the whole file once and play that copy
+films.forEach(v => v.addEventListener('error', async () => {
+  const src = v.getAttribute('src'); if (!src?.endsWith('.mp4')) return;
+  try { const r = await fetch(src); if (!r.ok) return; const copy = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); if (v.getAttribute('src') === src) { v.src = copy; play(); } } catch { /* the still picture stays */ }
+}));
 setStage(Math.round(where()), true); follow();
